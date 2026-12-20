@@ -116,9 +116,10 @@ PersonalFinance/
 
 ## Live Demo
 
-**[Live demo](#)** — _add your Vercel link here once deployed._
+**[Live demo: stankhumalo-personal-finance.vercel.app](https://stankhumalo-personal-finance.vercel.app)**
 
 > The demo uses made-up accounts. There is no login yet, so anyone with the link can try deposits, withdrawals and transfers.
+> The API runs on a free Render instance that sleeps when idle, so the first load can take up to a minute.
 
 ## Running the Project
 
