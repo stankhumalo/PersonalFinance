@@ -1,0 +1,25 @@
+# Start the API:            docker compose up -d
+# Frontend dev server:      cd PersonalFinanceBudgeting.Frontend && npm run dev
+#
+# The database is the Postgres already installed on your PC (port 5432).
+# Its password lives in the .env file next to this one (not committed to git).
+
+services:
+  api:
+    build: ./PersonalFinanceBudgeting.API
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # host.docker.internal is how a container reaches your PC.
+      ConnectionStrings__DefaultConnection: "Host=host.docker.internal;Port=5432;Database=personalfinance;Username=postgres;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+    ports:
+      - "5144:8080"   # same port the frontend calls
+
+  # Production-style frontend (nginx). Off by default because it uses the same
+  # port as `npm run dev`. Start it only with: docker compose --profile frontend up -d
+  frontend:
+    build: ./PersonalFinanceBudgeting.Frontend
+    profiles: ["frontend"]
+    ports:
+      - "5173:80"     # the origin the API's CORS policy allows
+    depends_on:
+      - api

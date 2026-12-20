@@ -33,6 +33,13 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+// Apply EF Core migrations on startup (creates the tables inside the Docker database)
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
