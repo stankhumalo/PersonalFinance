@@ -9,12 +9,19 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
-//cors
+// CORS: which websites may call this API.
+// Set Cors__AllowedOrigins (comma-separated) in production, e.g. your Vercel URL.
+string[] allowedOrigins = (builder.Configuration["Cors:AllowedOrigins"]
+        ?? "http://localhost:5173,http://localhost:3000")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    .Select(origin => origin.TrimEnd('/'))
+    .ToArray();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:5173")
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -33,11 +40,13 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Apply EF Core migrations on startup (creates the tables inside the Docker database)
+// Apply EF Core migrations on startup (creates the tables in a new database),
+// then add demo accounts if the database is empty.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     db.Database.Migrate();
+    DemoData.SeedIfEmpty(db);
 }
 
 // Configure the HTTP request pipeline.

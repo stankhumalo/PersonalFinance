@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_URL } from "../config";
 import "./AccountCard.css";
 import TransactionList from "./TransactionList";
 
@@ -47,7 +48,7 @@ function AccountCard({ account, accounts, onAccountUpdated }) {
   async function submitDeposit() {
     try {
       const response = await fetch(
-        `http://localhost:5144/api/Account/${account.userID}/deposit`,
+        `${API_URL}/api/Account/${account.userID}/deposit`,
         {
           method: "POST",
           headers: {
@@ -79,7 +80,7 @@ function AccountCard({ account, accounts, onAccountUpdated }) {
   async function submitWithdraw() {
     try {
       const response = await fetch(
-        `http://localhost:5144/api/Account/${account.userID}/withdraw`,
+        `${API_URL}/api/Account/${account.userID}/withdraw`,
         {
           method: "POST",
           headers: {
@@ -111,7 +112,7 @@ function AccountCard({ account, accounts, onAccountUpdated }) {
   async function submitTransfer() {
     try {
       const response = await fetch(
-        `http://localhost:5144/api/Account/${account.userID}/transfer/${destinationAccount}`,
+        `${API_URL}/api/Account/${account.userID}/transfer/${destinationAccount}`,
         {
           method: "POST",
           headers: {

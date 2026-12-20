@@ -42,6 +42,11 @@ The application is designed to help users manage their finances through checking
 
 * PostgreSQL
 
+### DevOps
+
+* Docker and Docker Compose
+* Vercel, Render and Supabase
+
 ### Development Tools
 
 * Git
@@ -109,46 +114,95 @@ PersonalFinance/
     └── vite.config.js
 ```
 
+## Live Demo
+
+**[Live demo](#)** — _add your Vercel link here once deployed._
+
+> The demo uses made-up accounts. There is no login yet, so anyone with the link can try deposits, withdrawals and transfers.
+
 ## Running the Project
 
-### Backend
+### Option 1: Docker (recommended)
 
-Navigate to the API directory:
+The only thing you need installed is [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
+git clone https://github.com/stankhumalo/PersonalFinance.git
+cd PersonalFinance
+docker compose up -d --build
+```
+
+Then open **http://localhost:3000**. This starts three containers:
+
+| Container  | What it is                         | Address                 |
+| ---------- | ---------------------------------- | ----------------------- |
+| `frontend` | React app served by nginx          | http://localhost:3000   |
+| `api`      | ASP.NET Core API                   | http://localhost:5144   |
+| `db`       | PostgreSQL with demo accounts      | localhost:5433          |
+
+Stop everything with `docker compose down` (add `-v` to also delete the demo data).
+
+### Option 2: Run without Docker
+
+Requires the .NET 8 SDK, Node.js and PostgreSQL.
+
+```bash
+# API (set your own connection string first)
 cd PersonalFinanceBudgeting.API
-```
-
-Run the ASP.NET Core API:
-
-```bash
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=personalfinance;Username=postgres;Password=YOUR_PASSWORD"
 dotnet run
-```
 
-The API runs locally using ASP.NET Core.
-
-### Frontend
-
-Open another terminal and navigate to the frontend:
-
-```bash
+# Frontend (in another terminal)
 cd PersonalFinanceBudgeting.Frontend
-```
-
-Install the dependencies:
-
-```bash
 npm install
-```
-
-Start the React development server:
-
-```bash
 npm run dev
 ```
 
-The frontend will then be available through the local Vite development server.
+The frontend runs at http://localhost:5173. Database tables and demo accounts are created automatically on first start.
 
+## Deployment
+
+The live demo uses three free services:
+
+```text
+Vercel (React frontend)  →  Render (API in Docker)  →  Supabase (PostgreSQL)
+```
+
+### 1. Database: Supabase
+
+1. Create a project at [supabase.com](https://supabase.com) and save the database password.
+2. Click **Connect** and copy the **Session pooler** details (Render can't reach Supabase's direct connection, which is IPv6-only).
+3. Build the connection string in this format:
+
+   ```text
+   Host=aws-0-REGION.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.PROJECT_REF;Password=YOUR_PASSWORD;SSL Mode=Require;Trust Server Certificate=true
+   ```
+
+   Tables and demo accounts are created by the API the first time it starts.
+
+### 2. API: Render
+
+1. On [render.com](https://render.com), create a **Web Service** from this GitHub repo.
+2. Set **Language** to Docker and **Root Directory** to `PersonalFinanceBudgeting.API`.
+3. Add these environment variables:
+
+   | Key                                    | Value                                   |
+   | -------------------------------------- | --------------------------------------- |
+   | `ConnectionStrings__DefaultConnection` | the Supabase connection string above    |
+   | `Cors__AllowedOrigins`                 | your Vercel URL, e.g. `https://your-app.vercel.app` |
+   | `PORT`                                 | `8080`                                  |
+
+4. Deploy, then check `https://YOUR-API.onrender.com/api/Account` returns the accounts.
+
+The free plan sleeps when unused, so the first request after a while can take up to a minute.
+
+### 3. Frontend: Vercel
+
+1. On [vercel.com](https://vercel.com), import this GitHub repo.
+2. Set **Root Directory** to `PersonalFinanceBudgeting.Frontend` (Vercel detects Vite).
+3. Add the environment variable `VITE_API_URL` = your Render URL, e.g. `https://YOUR-API.onrender.com`.
+4. Deploy. If the Vercel URL differs from what you put in `Cors__AllowedOrigins`, update it on Render.
 
 ## Future Improvements
 
@@ -160,7 +214,6 @@ Planned improvements include:
 * Financial summaries and analytics
 * Improved responsive design
 * Automated testing
-* Deployment to a cloud platform
 * AI Chat bot (navigation and advice)
 
 ## Author
