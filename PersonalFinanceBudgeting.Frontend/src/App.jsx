@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_URL } from "./config";
 import AccountCard from "./components/AccountCard";
 import "./App.css";
 
@@ -7,15 +8,20 @@ function App() {
 
   async function loadAccounts() {
     try {
-      const response = await fetch("http://localhost:5144/api/Account");
+      const response = await fetch(`${API_URL}/api/Account`);
+      if (!response.ok) {
+        throw new Error(`API returned ${response.status}`);
+      }
       const data = await response.json();
-      setAccounts(data);
+      // The API returns a plain array of accounts
+      setAccounts(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Error:", error);
     }
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadAccounts();
   }, []);
 

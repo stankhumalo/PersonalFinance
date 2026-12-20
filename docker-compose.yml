@@ -1,0 +1,48 @@
+# Run the whole app (database + API + website) with one command:
+#     docker compose up -d --build
+# Then open http://localhost:3000
+#
+# By default this uses its own Postgres container with demo accounts.
+# To use a different database (e.g. Postgres installed on your PC), set
+# DB_HOST and POSTGRES_PASSWORD in a .env file - see .env.example.
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: personalfinance
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "127.0.0.1:5433:5432"   # 5433 so it doesn't clash with a Postgres installed on your PC
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d personalfinance"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./PersonalFinanceBudgeting.API
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=${DB_HOST:-db};Port=${DB_PORT:-5432};Database=personalfinance;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}"
+      Cors__AllowedOrigins: "http://localhost:3000,http://localhost:5173"
+    ports:
+      - "127.0.0.1:5144:8080"   # the port the website calls
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./PersonalFinanceBudgeting.Frontend
+      args:
+        VITE_API_URL: http://localhost:5144
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

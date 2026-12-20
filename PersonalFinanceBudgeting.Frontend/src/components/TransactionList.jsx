@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_URL } from "../config";
 import "./TransactionList.css";
 
 function TransactionList({ accountID }) {
@@ -6,7 +7,7 @@ function TransactionList({ accountID }) {
   const [showTransactions, setShowTransactions] = useState(false);
 
   useEffect(() => {
-    fetch(`http://localhost:5144/api/Account/${accountID}/transactions`)
+    fetch(`${API_URL}/api/Account/${accountID}/transactions`)
       .then((response) => response.json())
       .then((data) => setTransactions(data))
       .catch((error) => console.error("Error:", error));
